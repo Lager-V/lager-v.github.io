@@ -1,0 +1,17 @@
+name: Zubehör einmalig zuordnen
+on: workflow_dispatch
+jobs:
+  zuordnen:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          node -e '
+          (async()=>{const DB="https://lager-52f88-default-rtdb.europe-west1.firebasedatabase.app/sanlager";
+          const A=await (await fetch(DB+"/cfg/areas.json")).json()||{};const patch={};
+          const rules=[[/gurt/i,/karabiner|rolle|abseil/i],[/weste/i,/wurfsack/i]];
+          for(const [aid,a] of Object.entries(A)){if(a.typ!=="pack")continue;
+            for(const [oid,o] of Object.entries(a.o||{})){const L=o.l||[];const ent=Array.isArray(L)?L.map((x,k)=>[k,x]):Object.entries(L);
+              for(const [parRe,kidRe] of rules){const par=ent.find(([k,x])=>x&&parRe.test(x.n)&&!kidRe.test(x.n));if(!par)continue;
+                for(const [k,x] of ent){if(x&&kidRe.test(x.n)&&!x.p){patch[`${aid}/o/${oid}/l/${k}/p`]=par[1].id;console.log(o.n,":",x.n,"gehört zu",par[1].n)}}}}}
+          if(!Object.keys(patch).length){console.log("nichts zu tun");return}
+          const r=await fetch(DB+"/cfg/areas.json",{method:"PATCH",body:JSON.stringify(patch)});console.log("gespeichert:",r.status,Object.keys(patch).length,"Zuordnungen")})()'
