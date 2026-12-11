@@ -45,7 +45,7 @@ export function auswerten(daten) {
     for (const oid in (A.o || {})) {
       const o = A.o[oid], st = ((daten.astate || {})[aid] || {})[oid] || {};
       if (A.typ === "fuel") { if (st.v === "14" || st.v === "res") items.push({ key: `t:${aid}:${oid}:${st.v}`, text: `${o.n}: Tank ${st.v === "res" ? "Reserve" : "¼"}` }); }
-      else for (const p of liste(o.l)) { const x = (st.i || {})[p.id]; if (x && (x.s === "fehlt" || x.s === "kaputt")) items.push({ key: `p:${aid}:${oid}:${p.id}:${x.s}`, text: `${o.n}: ${p.n} ${x.s}${x.note ? " (" + x.note + ")" : ""}` }); }
+      else for (const p of liste(o.l)) { const x = (st.i || {})[p.id]; if (x && (x.s === "fehlt" || x.s === "kaputt")) { const q = Math.max(1, +p.q || 1), n = x.n != null ? +x.n : 0, menge = q > 1 ? ` (${n} von ${q} da)` : ""; items.push({ key: `p:${aid}:${oid}:${p.id}:${x.s}${q > 1 ? ":" + n : ""}`, text: `${o.n}: ${p.n} ${x.s}${menge}${x.note ? " – " + x.note : ""}` }); } }
     }
     const an = String((A.mail || {}).an || "").split(/[\s,;]+/).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
     bereiche.push({ n: A.n, an, items });
