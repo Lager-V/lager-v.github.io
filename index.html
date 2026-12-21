@@ -221,6 +221,11 @@ details[open] summary{margin-bottom:10px}
 html.sheet-open,html.sheet-open body{overflow:hidden}
 #sheet .pan>*{flex-shrink:0}
 .sticky-act{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));background:var(--panel);display:flex;flex-direction:column;gap:8px;padding-block:10px calc(18px + env(safe-area-inset-bottom,0px));margin-bottom:calc(-18px - env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#swho{display:none!important}
+#namegate{position:fixed;inset:0;z-index:40;background:rgba(10,16,24,.6);display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.ng{background:var(--panel);color:var(--ink);border-radius:14px;padding:20px;max-width:400px;width:100%;display:flex;flex-direction:column;gap:12px}
+.whob:empty{display:none}
+.whob{background:none;border:1px solid currentColor;color:inherit;border-radius:99px;font:inherit;font-size:12px;padding:1px 10px;opacity:.85;cursor:pointer;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #print{display:none}
 @media print{#print .vz{font-family:Arial,sans-serif;color:#000;font-size:9.5pt;background:#fff}#print .vz h1{text-transform:none;font-family:Arial,sans-serif;letter-spacing:0}
 #print .vz h1{font-size:15pt;margin:0}#print .vz .hd2{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;border-bottom:2px solid #000;padding-bottom:3mm;margin-bottom:3mm}
@@ -235,13 +240,14 @@ body{margin:0}
 </style></head><body>
 
 <header><div class="wrap">
-  <div class="hd"><div class="ttl"><button class="h1b" data-act="apick" aria-label="Bereich wechseln"><h1 id="atitle">San-Lager</h1><span class="caret">▾</span></button><span class="ver" id="ver"></span></div><span class="sync" id="sync">verbinde …</span></div>
+  <div class="hd"><div class="ttl"><button class="h1b" data-act="apick" aria-label="Bereich wechseln"><h1 id="atitle">San-Lager</h1><span class="caret">▾</span></button><span class="ver" id="ver"></span><button class="whob" id="whob" data-act="whoedit" aria-label="Namen ändern"></button></div><span class="sync" id="sync">verbinde …</span></div>
   <div class="areas" id="areas"></div>
   <nav id="tabs"></nav>
 </div></header>
 <main class="wrap" id="main"><div class="empty">Bestand wird geladen …</div></main>
 <div id="sheet" hidden></div>
 <div id="toast" hidden></div>
+<div id="namegate" hidden></div>
 <div id="print"></div>
 
 <script>
@@ -257,7 +263,7 @@ const DB_URL="https://lager-52f88-default-rtdb.europe-west1.firebasedatabase.app
 const DEFAULT_CFG={"items": {"a01": {"n": "Einmalhandschuhe", "d": "Gr. S", "u": "VE", "min": 4, "c": "H"}, "a02": {"n": "Einmalhandschuhe", "d": "Gr. M", "u": "VE", "min": 4, "c": "H"}, "a03": {"n": "Einmalhandschuhe", "d": "Gr. L", "u": "VE", "min": 4, "c": "H"}, "a04": {"n": "Einmalhandschuhe", "d": "Gr. XL", "u": "VE", "min": 4, "c": "H"}, "a05": {"n": "Händedesinfektionsmittel", "d": "", "u": "Fl.", "min": 1, "c": "H"}, "a06": {"n": "Desinfektionstücher", "d": "", "u": "VE", "min": 1, "c": "H"}, "a07": {"n": "i-gel Maske", "d": "Erw., Gr. ? (1)", "u": "Stk", "min": 1, "c": "A"}, "a08": {"n": "i-gel Maske", "d": "Erw., Gr. ? (2)", "u": "Stk", "min": 1, "c": "A"}, "a09": {"n": "i-gel Maske", "d": "Erw., Gr. ? (3)", "u": "Stk", "min": 1, "c": "A"}, "a10": {"n": "Optilube", "d": "", "u": "Stk", "min": 5, "c": "A"}, "a11": {"n": "Cuffdruckmesser", "d": "", "u": "Stk", "min": 1, "c": "A"}, "a12": {"n": "Thomasholder", "d": "", "u": "Stk", "min": 1, "c": "A"}, "a13": {"n": "Wärmedecke", "d": "", "u": "Stk", "min": 8, "c": "E"}, "a14": {"n": "i-gel Maske", "d": "Kind, Gr. ? (1)", "u": "Stk", "min": 1, "c": "A"}, "a16": {"n": "i-gel Maske", "d": "Kind, Gr. ? (2)", "u": "Stk", "min": 1, "c": "A"}, "a15": {"n": "Thomasholder", "d": "Kind", "u": "Stk", "min": 1, "c": "A"}, "a17": {"n": "Sauerstoffflasche", "d": "5 l", "u": "Stk", "min": 1, "c": "B"}, "a18": {"n": "Demand-Ventil", "d": "", "u": "Stk", "min": 1, "c": "B"}, "a19": {"n": "Sauerstoffmaske", "d": "", "u": "Stk", "min": 1, "c": "B"}, "a20": {"n": "Hyperventilationsmaske", "d": "", "u": "Stk", "min": 1, "c": "B"}, "a21": {"n": "Beatmungsbeutel (Ambu)", "d": "Erw.", "u": "Stk", "min": 4, "c": "A"}, "a22": {"n": "Beatmungsbeutel (Ambu)", "d": "Kind", "u": "Stk", "min": 1, "c": "B"}, "a23": {"n": "Beatmungsbeutel (Ambu)", "d": "Säugling", "u": "Stk", "min": 1, "c": "B"}, "a24": {"n": "Filter", "d": "Beatmung", "u": "Stk", "min": 1, "c": "B"}, "a25": {"n": "Gänsegurgel", "d": "", "u": "Stk", "min": 1, "c": "B"}, "a26": {"n": "Traumaschere", "d": "", "u": "Stk", "min": 1, "c": "X"}, "a27": {"n": "Tourniquet", "d": "", "u": "Stk", "min": 2, "c": "X"}, "a28": {"n": "Israeli Bandage", "d": "", "u": "Stk", "min": 1, "c": "X"}, "a29": {"n": "Kompresse", "d": "10×10 cm", "u": "Stk", "min": 35, "c": "C"}, "a30": {"n": "Saugkompresse", "d": "15×25 cm", "u": "Stk", "min": 5, "c": "C"}, "a31": {"n": "Verbandpäckchen", "d": "groß", "u": "Stk", "min": 5, "c": "C"}, "a32": {"n": "Verbandpäckchen", "d": "mittel", "u": "Stk", "min": 5, "c": "C"}, "a33": {"n": "Verbandpäckchen", "d": "klein", "u": "Stk", "min": 5, "c": "C"}, "a34": {"n": "Mullbinde", "d": "groß", "u": "Stk", "min": 3, "c": "C"}, "a35": {"n": "Mullbinde", "d": "mittel", "u": "Stk", "min": 3, "c": "C"}, "a36": {"n": "Mullbinde", "d": "klein", "u": "Stk", "min": 3, "c": "C"}, "a37": {"n": "Heftpflaster", "d": "", "u": "VE", "min": 1, "c": "C"}, "a38": {"n": "Leukosilk", "d": "", "u": "Rolle", "min": 4, "c": "C"}, "a39": {"n": "SAM Splint", "d": "", "u": "Stk", "min": 3, "c": "C"}, "a40": {"n": "Sick Sac", "d": "", "u": "Stk", "min": 5, "c": "D"}, "a41": {"n": "Zellstofftuch", "d": "", "u": "VE", "min": 1, "c": "D"}, "a42": {"n": "Kältekompresse", "d": "", "u": "Stk", "min": 5, "c": "E"}, "a43": {"n": "Blutdruckmanschette", "d": "Erw.", "u": "Stk", "min": 4, "c": "G"}, "a44": {"n": "Blutdruckmanschette", "d": "Kind", "u": "Stk", "min": 1, "c": "G"}, "a45": {"n": "Oxi-Sensor", "d": "", "u": "Stk", "min": 3, "c": "G"}, "a46": {"n": "BZ-Messgerät", "d": "", "u": "Stk", "min": 3, "c": "G"}, "a47": {"n": "BZ-Messstäbchen", "d": "", "u": "VE", "min": 3, "c": "G"}, "a48": {"n": "Diagnostikleuchte", "d": "", "u": "Stk", "min": 3, "c": "G"}, "a49": {"n": "Infusionslösung", "d": "500 ml", "u": "Stk", "min": 1, "c": "C"}, "a50": {"n": "Infusionssystem", "d": "", "u": "Stk", "min": 1, "c": "C"}, "a51": {"n": "Viggo", "d": "22G", "u": "Stk", "min": 2, "c": "C"}, "a52": {"n": "Viggo", "d": "20G", "u": "Stk", "min": 2, "c": "C"}, "a53": {"n": "Viggo", "d": "18G", "u": "Stk", "min": 2, "c": "C"}, "a54": {"n": "Viggo", "d": "16G", "u": "Stk", "min": 2, "c": "C"}, "a55": {"n": "Viggo", "d": "14G", "u": "Stk", "min": 2, "c": "C"}, "a56": {"n": "Hautdesinfektion", "d": "", "u": "Fl.", "min": 1, "c": "C"}, "a57": {"n": "Stauband", "d": "", "u": "Stk", "min": 2, "c": "C"}, "a58": {"n": "Kanülenpflaster", "d": "", "u": "Stk", "min": 3, "c": "C"}, "a59": {"n": "Beatmungsmaske", "d": "Erw.", "u": "Stk", "min": 3, "c": "A"}, "a60": {"n": "Wendl-Tubus", "d": "Gr. ? (1)", "u": "Stk", "min": 3, "c": "A"}, "a61": {"n": "Wendl-Tubus", "d": "Gr. ? (2)", "u": "Stk", "min": 3, "c": "A"}, "a62": {"n": "Wendl-Tubus", "d": "Gr. ? (3)", "u": "Stk", "min": 3, "c": "A"}, "a63": {"n": "Reservoir", "d": "", "u": "Stk", "min": 2, "c": "A"}, "a64": {"n": "Pflaster", "d": "", "u": "VE", "min": 2, "c": "C"}, "a65": {"n": "Mullbinde", "d": "10 cm", "u": "Stk", "min": 6, "c": "C"}, "a66": {"n": "Mullbinde", "d": "6 cm", "u": "Stk", "min": 6, "c": "C"}, "a67": {"n": "Verbandpäckchen", "d": "10 cm", "u": "Stk", "min": 6, "c": "C"}, "a68": {"n": "Verbandpäckchen", "d": "6 cm", "u": "Stk", "min": 6, "c": "C"}}, "types": {"t1": {"n": "A/B", "col": "blau", "sec": [{"n": "Hygiene", "c": "H", "l": [{"i": "a01", "s": 1}, {"i": "a02", "s": 1}, {"i": "a03", "s": 1}, {"i": "a04", "s": 1}, {"i": "a05", "s": 1}, {"i": "a06", "s": 1}]}, {"n": "Intubation", "c": "A", "l": [{"i": "a07", "s": 1}, {"i": "a08", "s": 1}, {"i": "a09", "s": 1}, {"i": "a10", "s": 5}, {"i": "a11", "s": 1}, {"i": "a12", "s": 1}, {"i": "a13", "s": 1}]}, {"n": "Intubation Kind", "c": "A", "l": [{"i": "a14", "s": 1}, {"i": "a16", "s": 1}, {"i": "a15", "s": 1}]}, {"n": "Sauerstoff", "c": "B", "l": [{"i": "a17", "s": 1}, {"i": "a18", "s": 1}, {"i": "a19", "s": 1}, {"i": "a20", "s": 1}]}, {"n": "Beatmung", "c": "B", "l": [{"i": "a21", "s": 1}, {"i": "a22", "s": 1}, {"i": "a23", "s": 1}, {"i": "a24", "s": 1}, {"i": "a25", "s": 1}]}]}, "t2": {"n": "X/C/D/E", "col": "rot", "sec": [{"n": "Hygiene", "c": "H", "l": [{"i": "a01", "s": 1}, {"i": "a02", "s": 1}, {"i": "a03", "s": 1}, {"i": "a04", "s": 1}]}, {"n": "Extreme Bleeding", "c": "X", "l": [{"i": "a26", "s": 1}, {"i": "a27", "s": 2}, {"i": "a28", "s": 1}]}, {"n": "Circulation", "c": "C", "l": [{"i": "a29", "s": 10}, {"i": "a30", "s": 5}, {"i": "a31", "s": 5}, {"i": "a32", "s": 5}, {"i": "a33", "s": 5}, {"i": "a34", "s": 3}, {"i": "a35", "s": 3}, {"i": "a36", "s": 3}, {"i": "a37", "s": 1}, {"i": "a38", "s": 1}, {"i": "a39", "s": 1}, {"i": "a13", "s": 1}]}, {"n": "Zugang", "c": "C", "l": [{"i": "a49", "s": 1}, {"i": "a50", "s": 1}, {"i": "a51", "s": 2}, {"i": "a52", "s": 2}, {"i": "a53", "s": 2}, {"i": "a54", "s": 2}, {"i": "a55", "s": 2}, {"i": "a56", "s": 1}, {"i": "a29", "s": 5}, {"i": "a57", "s": 2}, {"i": "a58", "s": 3}, {"i": "a38", "s": 1}]}, {"n": "Disability", "c": "D", "l": [{"i": "a40", "s": 5}, {"i": "a41", "s": 1}]}, {"n": "Environment", "c": "E", "l": [{"i": "a13", "s": 5}, {"i": "a42", "s": 5}]}, {"n": "Diagnostik", "c": "G", "l": [{"i": "a43", "s": 2}, {"i": "a44", "s": 1}, {"i": "a45", "s": 1}, {"i": "a46", "s": 1}, {"i": "a47", "s": 1}, {"i": "a48", "s": 1}]}, {"n": "Zusätzliches", "c": "Z", "l": [{"i": "a21", "s": 1}, {"i": "a59", "s": 1}, {"i": "a60", "s": 1}, {"i": "a61", "s": 1}, {"i": "a62", "s": 1}, {"i": "a13", "s": 1}]}]}, "t3": {"n": "Ranger/Transit", "col": "rot", "sec": [{"n": "Hygiene", "c": "H", "l": [{"i": "a01", "s": 1}, {"i": "a02", "s": 1}, {"i": "a03", "s": 1}, {"i": "a04", "s": 1}]}, {"n": "Diagnostik", "c": "G", "l": [{"i": "a43", "s": 1}, {"i": "a45", "s": 1}, {"i": "a46", "s": 1}, {"i": "a47", "s": 1}, {"i": "a48", "s": 1}]}, {"n": "Beatmung, Airway", "c": "A", "l": [{"i": "a21", "s": 1}, {"i": "a59", "s": 1}, {"i": "a60", "s": 1}, {"i": "a61", "s": 1}, {"i": "a62", "s": 1}, {"i": "a63", "s": 1}]}, {"n": "Verband", "c": "C", "l": [{"i": "a64", "s": 1}, {"i": "a65", "s": 3}, {"i": "a66", "s": 3}, {"i": "a29", "s": 10}, {"i": "a67", "s": 3}, {"i": "a68", "s": 3}, {"i": "a38", "s": 1}, {"i": "a39", "s": 1}]}]}}, "bags": {"b1": {"n": "Rucksack A/B", "t": "t1"}, "b2": {"n": "Rucksack X/C/D/E", "t": "t2"}, "b3": {"n": "Rucksack Ranger", "t": "t3"}, "b4": {"n": "Rucksack Transit", "t": "t3"}}, "v": 1};
 let FILL={},EXP={},admQ="",MIRROR={},CFG=null,BOOK=[],BASE=null,STATS={},canWrite=true,unlocked=false,loaded={cfg:false,book:false};
 const ADMIN_CODE="112";
-const APP_VERSION="1.14";const APP_DATE="11.12.2026";
+const APP_VERSION="1.15";const APP_DATE="21.12.2026";
 /* Neue Version automatisch laden (GitHub hält Seiten bis zu 10 Min. im Zwischenspeicher) */
 async function checkUpdate(){try{const r=await fetch(location.pathname,{cache:"reload"});const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);
   if(m&&m[1]!==APP_VERSION&&!sheet&&!inv&&!cfgDirty&&!busy()){saveView();location.reload()}}catch(e){}}
@@ -267,6 +273,14 @@ let adm="bags",edit=null,cfgDirty=false,saveT=null,tab="home",bagSel=null,editTy
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+let _who="";
+function getWho(){return (ls("who")||_who||"").trim()}
+function setWho(n){_who=n;ls("who",n);const b=$("#whob");if(b)b.textContent=n}
+function showNameGate(change){const g=$("#namegate");g.innerHTML=`<form class="ng" id="ngform"><div class="sht">${change?"Namen ändern":"Wer bist du?"}</div>
+  <span class="muted small">Dein Name steht im Verlauf bei allem, was du einträgst. Er wird nur auf diesem Handy gespeichert, ein Konto braucht es nicht.</span>
+  <label class="f">Vor- und Nachname oder Kürzel<input id="ngname" autocomplete="name" value="${esc(getWho())}" placeholder="z. B. Max Muster" maxlength="40"></label>
+  <div class="row">${change?`<button type="button" class="btn" data-act="ngcancel">Abbrechen</button>`:""}<button class="btn pri big" type="submit">Weiter</button></div></form>`;g.hidden=false;setTimeout(()=>{const f=$("#ngname");if(f)f.focus()},50)}
+document.addEventListener("submit",e=>{if(e.target.id!=="ngform")return;e.preventDefault();const n=$("#ngname").value.trim().replace(/\s+/g," ");if(n.length<2){toast("Bitte mindestens 2 Zeichen eingeben");return}setWho(n);$("#namegate").hidden=true;toast("Hallo "+n+"!");if(sheet)drawSheet()});
 function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 function toastUndo(t,id){const e=$("#toast");e.innerHTML=`<span>${esc(t)}</span>${typeof id==="string"?`<button class="undo" data-act="undo" data-id="${esc(id)}">Rückgängig</button>`:""}`;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,6000)}
 
@@ -309,7 +323,7 @@ function fillOf(l,i){return ((FILL[l]||{})[i]||{})}
 function fillSt(v){return v==="leer"||v==="14"?"crit":v==="12"?"warn":"ok"}
 function fillBadge(l,i){if(!hasFill(i))return"";const f=fillOf(l,i);if(!f.v)return'<span class="pill p-warn">Füllung ?</span>';return`<span class="pill p-${fillSt(f.v)}">Füllung ${FSHORT[f.v]}</span>`}
 function fillList(){const r=[];for(const b in CFG.bags)for(const x of bagLines(b)){if(!hasFill(x.i))continue;const f=fillOf(b,x.i);if(f.v&&fillSt(f.v)!=="ok")r.push({l:b,i:x.i,v:f.v,st:fillSt(f.v)})}return r.sort((a,b)=>(a.st==="crit"?0:1)-(b.st==="crit"?0:1))}
-async function saveFill(l,i,v){try{await fb("/fill/"+l+"/"+i,"PUT",{v,ts:Date.now(),who:ls("who")||""});return true}catch(e){toast("Füllstand konnte nicht gespeichert werden");return false}}
+async function saveFill(l,i,v){try{await fb("/fill/"+l+"/"+i,"PUT",{v,ts:Date.now(),who:getWho()});return true}catch(e){toast("Füllstand konnte nicht gespeichert werden");return false}}
 function expList(){const r=[];for(const l in EXP)for(const i in EXP[l]){if(!CFG.items[i]||(l!=="lager"&&!CFG.bags[l]))continue;const e=EXP[l][i],st=expSt(e);if(st==="crit"||st==="warn")r.push({l,i,e,st})}return r.sort((a,b)=>a.e.localeCompare(b.e))}
 function locName(l){return l==="lager"?"Lager":(CFG.bags[l]?CFG.bags[l].n:l)}
 function locCol(l){return l==="lager"?"lager":((CFG.types[(CFG.bags[l]||{}).t]||{}).col||"lager")}
@@ -499,7 +513,7 @@ function drawSheet0(){
    <div class="row"><button class="btn big" data-act="book" data-k="verbrauch">Nur verbraucht</button><button class="btn big" data-act="book" data-k="auffuellen">Aus Lager nachgefüllt</button></div>`:`<div class="row"><button class="btn pri big" data-act="book" data-k="verbrauch">Verbraucht</button><button class="btn big" data-act="book" data-k="eingang">Wareneingang</button></div>`}
    <label class="f">Bemerkung (optional)<textarea id="snote" rows="2" placeholder="z. B. Sanitätsdienst Stadtfest, Packung beschädigt …">${esc(sheet.note||"")}</textarea></label>
    <span class="muted small" style="margin-top:-8px">Bitte keine Namen oder Daten von Patienten eintragen.</span>
-   <div class="row"><input class="sp" style="flex:1 1 180px" id="swho" placeholder="Name / Kürzel (optional)" value="${esc(ls("who")||"")}"><button class="btn small" data-act="book" data-k="aussort">Abgelaufen / defekt</button></div>
+   <div class="row"><input class="sp" style="flex:1 1 180px" id="swho" placeholder="Name / Kürzel (optional)" value="${esc(getWho())}"><button class="btn small" data-act="book" data-k="aussort">Abgelaufen / defekt</button></div>
    ${hasFill(sheet.i)&&isBag?`<div class="fillbox"><span class="f" style="font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em">Geschätzte Füllung${fillOf(l,sheet.i).ts?` · zuletzt ${new Date(fillOf(l,sheet.i).ts).toLocaleDateString("de-DE")}${fillOf(l,sheet.i).who?" ("+esc(fillOf(l,sheet.i).who)+")":""}`:""}</span><div class="fills">${FST.map(([k,n])=>`<button class="fillb f-${fillSt(k)}" data-act="fillset" data-v="${k}" aria-pressed="${fillOf(l,sheet.i).v===k}">${n}</button>`).join("")}</div></div>`:""}
    <div class="expbox"><label class="f sp">Frühester Verfall hier${expOf(l,sheet.i)?` <span class="pill p-${expSt(expOf(l,sheet.i))}">${fmtExp(expOf(l,sheet.i))}</span>`:""}<input type="month" id="sexp" value="${esc(sheet.exp??expOf(l,sheet.i))}"></label><button class="btn small" data-act="expsave">Datum speichern</button>${expOf(l,sheet.i)?`<button class="btn small" data-act="expclr">Entfernen</button>`:""}</div>
    ${canWrite?"":`<p class="note" style="margin:0">Du hast hier nur Leserechte. Bitte den Verantwortlichen um Zugriff als Bearbeiter.</p>`}
@@ -510,7 +524,7 @@ async function saveExp(l,i,v){try{await fb("/exp/"+l+"/"+i,v?"PUT":"DELETE",v||u
 /* Verbrauch aus Rucksack, Ersatz aus Lager: Lager sinkt, Rucksack bleibt; reicht das Lager nicht, sinkt der Rest im Rucksack */
 function nachLines(i,l,q,lg){const a=Math.max(0,Math.min(q,lg)),r=[];if(a)r.push({i,l:"lager",d:-a});if(q-a)r.push({i,l,d:-(q-a)});return r}
 async function book(kind){
-  const q=Math.max(1,parseInt($("#sq").value)||1),l=sheet.l,i=sheet.i,who=($("#swho").value||"").trim(),note=($("#snote").value||"").trim().slice(0,300),ex=$("#sexp").value;ls("who",who);
+  const q=Math.max(1,parseInt($("#sq").value)||1),l=sheet.l,i=sheet.i,who=getWho(),note=($("#snote").value||"").trim().slice(0,300),ex=$("#sexp").value;
   let lines;
   let extra={};
   if(kind==="vnach"){lines=nachLines(i,l,q,stock().lager[i]||0);kind="verbrauch";extra={nf:1,bag:l}}
@@ -521,7 +535,7 @@ async function book(kind){
 }
 const ROOT=(new URLSearchParams(location.search).get("db")||DB_URL).replace(/\/+$/,"")+"/sanlager";
 async function fb(path,method,body){const r=await fetch(ROOT+path+".json",{method,headers:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
-async function write(b){
+async function write(b){b.who=getWho()||b.who||"";
   try{const r=await fb("/bookings","POST",{ts:Date.now(),...b});return (r&&r.name)||true}
   catch(e){toast(navigator.onLine?"Buchung fehlgeschlagen, bitte erneut versuchen":"Kein Netz – Buchung nicht gespeichert");return false}
 }
@@ -583,14 +597,14 @@ function editSheet(){
     <div class="list">${h}</div>
     <label class="f">Bemerkung (optional)<textarea data-sf="note" rows="2" placeholder="z. B. Sanitätsdienst Stadtfest">${esc(t.note||"")}</textarea></label>
     <span class="muted small" style="margin-top:-8px">Bitte keine Namen oder Daten von Patienten eintragen.</span>
-    <input id="swho" placeholder="Name / Kürzel (optional)" value="${esc(ls("who")||"")}">
+    <input id="swho" placeholder="Name / Kürzel (optional)" value="${esc(getWho())}">
     <div class="sticky-act"><button class="btn pri big" data-act="mbook" data-k="vnach" ${n?"":"disabled"}>Verbraucht &amp; nachgefüllt (${n})</button><button class="btn big" data-act="mbook" data-k="verbrauch" ${n?"":"disabled"}>Nur verbraucht</button></div>`}
   if(sh.kind==="delivery"){const ro=reorder(stock());let lastC=null,h="";
     for(const r of ro){const it=CFG.items[r.i];if(it.c!==lastC){h+=catHead(it.c);lastC=it.c}
       h+=`<div class="pline"><div class="row"><b class="sp">${esc(it.n)} <span class="muted" style="font-weight:400">${esc(it.d)}</span></b><span class="muted small">bestellt ${r.need} ${esc(uLab(it))}</span></div><div class="fgrid"><label class="f">Geliefert<input type="number" inputmode="numeric" min="0" data-sf="q_${r.i}" value="${esc(t["q_"+r.i]??r.need)}"></label><label class="f">Verfall (optional)<input type="month" data-sf="e_${r.i}" value="${esc(t["e_"+r.i]||"")}"></label></div></div>`}
     return`<div class="row"><b class="sp sht">Bestellung ist da</b><button class="btn" data-act="close">Abbrechen</button></div>
     <span class="muted small">Mengen sind mit der Bestellung vorausgefüllt. Nur ändern, was abweicht (0 = nicht geliefert).</span>
-    ${ro.length?`<div class="list">${h}</div><input id="swho" placeholder="Name / Kürzel (optional)" value="${esc(ls("who")||"")}"><div class="sticky-act"><button class="btn pri big" data-act="delbook">Wareneingang buchen</button></div>`:`<div class="empty">Nichts zu bestellen.</div>`}`}
+    ${ro.length?`<div class="list">${h}</div><input id="swho" placeholder="Name / Kürzel (optional)" value="${esc(getWho())}"><div class="sticky-act"><button class="btn pri big" data-act="delbook">Wareneingang buchen</button></div>`:`<div class="empty">Nichts zu bestellen.</div>`}`}
   if(sh.kind==="order"){const ro=reorder(stock());let lastC=null,h="";
     for(const r of ro){const c=CFG.items[r.i].c;if(c!==lastC){h+=catHead(c);lastC=c}h+=roRow(r,true)}
     return`<div class="row"><b class="sp sht">Bestellliste (${ro.length})</b><button class="btn" data-act="close">Schließen</button></div>
@@ -666,12 +680,12 @@ document.addEventListener("click",async e=>{
   else if(a==="book"){t.disabled=true;await book(t.dataset.k);t.disabled=false}
   else if(a==="fillall"){const st=S(),lines=[];for(const x of bagLines(bagSel)){const need=x.soll-((st[bagSel]||{})[x.i]||0),av=Math.max(0,st.lager[x.i]||0),q=Math.min(need,av);if(q>0)lines.push({i:x.i,l:"lager",d:-q},{i:x.i,l:bagSel,d:q})}
     if(!lines.length){toast("Im Lager ist nichts davon vorrätig");return}
-    t.disabled=true;if(await write({kind:"auffuellen",lines,who:ls("who")||""}))toast(`${lines.length/2} Artikel aufgefüllt`);t.disabled=false}
+    t.disabled=true;if(await write({kind:"auffuellen",lines,who:getWho()}))toast(`${lines.length/2} Artikel aufgefüllt`);t.disabled=false}
   else if(a==="invstart"){inv={l:t.dataset.l,v:{}};render()}
   else if(a==="invcancel"){inv=null;render()}
   else if(a==="invsave"){const st=S(),lines=[];document.querySelectorAll("[data-inv]").forEach(x=>{const i=x.dataset.inv,v=parseInt(x.value);if(isNaN(v))return;const d=v-((st[inv.l]||{})[i]||0);if(d)lines.push({i,l:inv.l,d})});
     if(!lines.length){inv=null;render();toast("Keine Abweichungen");return}
-    if(await write({kind:"inventur",lines,who:ls("who")||""})){toast(`Inventur gebucht: ${lines.length} Abweichungen`);inv=null;render()}}
+    if(await write({kind:"inventur",lines,who:getWho()})){toast(`Inventur gebucht: ${lines.length} Abweichungen`);inv=null;render()}}
   else if(a==="storno"){if(t.dataset.sure){try{await fb("/bookings/"+t.dataset.id,"DELETE");toast("Buchung storniert")}catch(err){toast("Storno nicht möglich")}}else{t.dataset.sure=1;t.textContent="Wirklich?"}}
   else if(a==="additem"){const n=$("#na-n").value.trim();if(!n){toast("Bitte eine Bezeichnung eingeben");return}
     const id=newId("a",CFG.items),c=$("#na-c").value;CFG.items[id]={n,d:$("#na-d").value.trim(),u:$("#na-u").value,c,min:parseInt($("#na-min").value)||0};
@@ -689,8 +703,10 @@ document.addEventListener("click",async e=>{
   else if(a==="adm"){adm=t.dataset.v;render();scrollTo(0,0)}
   else if(a==="labdl")saveLabels();
   else if(a==="es")openEdit(t.dataset.k,t.dataset);
+  else if(a==="whoedit")showNameGate(true);
+  else if(a==="ngcancel")$("#namegate").hidden=true;
   else if(a==="undo"){t.disabled=true;try{await fb("/bookings/"+t.dataset.id,"DELETE");toast("Rückgängig gemacht")}catch(err){toast("Rückgängig nicht möglich")}}
-  else if(a==="qb"){e.stopPropagation();const l=t.dataset.l,i=t.dataset.i,d=+t.dataset.d,S=stock(),who=ls("who")||"";let b;
+  else if(a==="qb"){e.stopPropagation();const l=t.dataset.l,i=t.dataset.i,d=+t.dataset.d,S=stock(),who=getWho();let b;
     if(l==="lager")b=d<0?{kind:"verbrauch",lines:[{i,l:"lager",d:-1}]}:{kind:"eingang",lines:[{i,l:"lager",d:1}]};
     else if(d<0)b={kind:"verbrauch",lines:[{i,l,d:-1}]};
     else{if((S.lager[i]||0)<1){toast("Im Lager ist nichts davon gebucht");return}b={kind:"auffuellen",lines:[{i,l:"lager",d:-1},{i,l,d:1}]}}
@@ -739,7 +755,7 @@ document.addEventListener("click",async e=>{
   else if(a==="bagsave"){keepSheet();const m=sheet.tmp,b=CFG.bags[bagSel];b.n=m.n.trim()||b.n;b.t=m.t;CFG.types[b.t].col=m.col;sheet=null;drawSheet();saveSoon();toast("Gespeichert");render()}
   else if(a==="bagdel2"){delete CFG.bags[bagSel];bagSel=null;sheet=null;drawSheet();saveSoon();toast("Rucksack gelöscht");render()}
   else if(a==="expsave"){const v=$("#sexp").value;if(await saveExp(sheet.l,sheet.i,v)){sheet.exp=undefined;toast(v?"Verfall gespeichert":"Datum entfernt");drawSheet()}}
-  else if(a==="fillset"){const v=t.dataset.v,who=($("#swho")||{}).value;if(who!==undefined)ls("who",who.trim());if(await saveFill(sheet.l,sheet.i,v)){toast("Füllung: "+FST.find(x=>x[0]===v)[1]);keepSheet();drawSheet()}}
+  else if(a==="fillset"){const v=t.dataset.v,who=getWho();if(await saveFill(sheet.l,sheet.i,v)){toast("Füllung: "+FST.find(x=>x[0]===v)[1]);keepSheet();drawSheet()}}
   else if(a==="tunit"){keepSheet();sheet.tmp.u=t.dataset.u;drawSheet()}
   else if(a==="tfill"){keepSheet();sheet.tmp.fill=!sheet.tmp.fill;drawSheet()}
   else if(a==="expclr"){if(await saveExp(sheet.l,sheet.i,"")){sheet.exp="";toast("Datum entfernt");drawSheet()}}
@@ -853,7 +869,7 @@ function aRecent(aid,oid){const l=logsOf(aid).filter(x=>x.o===oid).slice(0,5);re
 function areaSheet(){
   const sh=sheet,A=areas()[sh.a],o=A&&(A.o||{})[sh.o],close=`<button class="btn" data-act="close">Schließen</button>`;
   if(!o)return`<div class="row"><b class="sp sht">Nicht gefunden</b>${close}</div>`;
-  const st=aState(sh.a,sh.o),who=esc(ls("who")||"");
+  const st=aState(sh.a,sh.o),who=esc(getWho());
   if(sh.kind==="afuel"){const t=sh.tmp;
     return`<div class="row"><span class="muted small sp">${esc(A.n)}</span>${close}</div><div class="sh-t">${esc(o.n)}</div>${noteBox(sh.a,sh.o)}
     <div class="fillbox"><span class="lbl">Tankstand${st.ts?` · zuletzt ${fmtD(st.ts)}${st.who?" ("+esc(st.who)+")":""}`:""}</span><div class="fills">${FUEL.map(([k,n])=>`<button class="fillb f-${fuelSt(k)}" data-act="afset" data-v="${k}" aria-pressed="${st.v===k}">${n}</button>`).join("")}</div></div>
@@ -927,7 +943,7 @@ function printAreaLabels(aid){if(!window.QRCode){toast("QR-Bibliothek nicht gela
   $("#print").innerHTML=`<div class="g">${cells.join("")}</div>`;setTimeout(()=>window.print(),150)}
 function aLocal(path,val){setAt(path,val);derive()}
 async function aWrite(path,method,body){try{const r=await fb(path,method,body);return r||true}catch(e){toast(navigator.onLine?"Speichern fehlgeschlagen":"Kein Netz – nicht gespeichert");return false}}
-function whoNow(){const w=$("#swho");if(w){ls("who",w.value.trim());return w.value.trim()}return ls("who")||""}
+function whoNow(){return getWho();return getWho()}
 async function aLog(aid,x){for(const k in x)if(x[k]==null)delete x[k];const r=await aWrite("/alog/"+aid,"POST",x);if(r&&r.name)aLocal("/alog/"+aid+"/"+r.name,x)}
 async function areaClick(a,t){
   if(a==="area"){area=t.dataset.a;tab=area==="san"?"home":"ahome";aadm="obj";sheet=null;drawSheet();render();scrollTo(0,0);return true}
@@ -1033,6 +1049,7 @@ function saveView(){try{sessionStorage.setItem("sl-view",JSON.stringify({tab,adm
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.inv&&inv){inv.v[t.dataset.inv]=t.value;saveView()}});
 addEventListener("pagehide",saveView);document.addEventListener("visibilitychange",()=>{if(document.hidden)saveView()});
 $("#ver").textContent="v"+APP_VERSION+" · "+APP_DATE;
+{const w=getWho();if(w)setWho(w);else showNameGate(false)}
 render();
 if(!/^https?:\/\//.test(ROOT)){$("#sync").textContent="nicht eingerichtet";loaded.cfg=true;$("#main").innerHTML='<div class="empty"><b>Datenbank noch nicht eingetragen.</b><br>In der Datei index.html bei DB_URL die Adresse der Firebase Realtime Database eintragen.</div>'}
 else{
