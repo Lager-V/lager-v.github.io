@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#ffcc00"/>
-  <text x="256" y="300" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-weight="900" font-size="190" letter-spacing="-8" fill="#d4111b">San</text>
-  <rect x="150" y="345" width="212" height="8" rx="4" fill="#d4111b"/>
-  <text x="256" y="410" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-weight="900" font-size="46" letter-spacing="18" fill="#1a1a1a">DLRG</text>
-</svg>
