@@ -1,7 +1,7 @@
 // Einmaliger Umzug Firebase -> Supabase (über fbshim: alte Adressen zeigen danach auf Supabase)
 const L="https://lager-52f88-default-rtdb.europe-west1.firebasedatabase.app", D="https://dlrg-lst-default-rtdb.europe-west1.firebasedatabase.app";
 const orig=globalThis.fetch;
-const jobs=[[L+"/sanlager","sanlager"],[D+"/sessions/LST-SIM-STANDARD","lst/sessions/LST-SIM-STANDARD"]];
+const jobs=[[D+"/sessions/LST-SIM-STANDARD","lst/sessions/LST-SIM-STANDARD"],[L+"/sanlager/orgl","sanlager/orgl"]];
 const src={};for(const [u] of jobs){const r=await orig(u+".json");if(!r.ok)throw new Error(u+" "+r.status);src[u]=await r.json();console.log("gelesen",u.split("/").pop(),(JSON.stringify(src[u]).length/1024).toFixed(0),"KB")}
 await import("./fbshim.js");
 const rpc=globalThis.__fbrpc;
