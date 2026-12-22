@@ -112,7 +112,11 @@
     ev(r) {
       if (this.readyState !== 1) return;
       const S = this.path, P = r.path || "";
-      if (r.op === "reload") { if (under(P, S) || under(S, P)) this._full(); return }
+      if (r.op === "reload") {
+        if (under(S, P)) this._full();
+        else if (under(P, S)) rpc("fb_get", { p: P }).then(d => this._emit("put", { path: "/" + P.slice(S.length).replace(/^\//, ""), data: d })).catch(() => this._full());
+        return;
+      }
       if (under(P, S)) { // Änderung innerhalb des Abos
         const rel = "/" + P.slice(S.length).replace(/^\//, "");
         this._emit(r.op === "patch" ? "patch" : "put", { path: rel, data: r.data });

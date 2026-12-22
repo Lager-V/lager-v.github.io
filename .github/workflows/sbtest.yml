@@ -9,5 +9,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tools/sb/inspect.mjs
-
+      - run: cd tools/sb && node migrate.mjs
+      - run: cd tools/sb && npm i -s playwright@1 && npx -y playwright install --with-deps chromium >/dev/null
+      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) ; sleep 1; cd tools/sb && node smoke.mjs http://localhost:8000/index.html

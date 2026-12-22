@@ -1,4 +1,5 @@
 // San-Lager: stündliche Prüfung und E-Mail über FormSubmit (läuft in GitHub Actions)
+import "../fbshim.js"; // Daten liegen jetzt bei Supabase (Vereinskonto)
 const DB = "https://lager-52f88-default-rtdb.europe-west1.firebasedatabase.app/sanlager";
 const APP = "https://lager-v.github.io";
 const TEST = process.env.TEST === "true";
