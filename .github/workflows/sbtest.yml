@@ -1,0 +1,13 @@
+name: sbtest
+on:
+  push:
+    paths: [".github/workflows/sbtest.yml", "tools/sb/**"]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/sb/inspect.mjs
+      - run: cd tools/sb && timeout 120 node test.mjs
