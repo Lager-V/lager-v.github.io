@@ -2,25 +2,17 @@
 
 Lagerbestand für den San-Bereich: Verbrauch per QR-Code buchen, Bestand in Lager und Rucksäcken, Nachbestellliste, Verbrauch nach Jahreszeit.
 
-- Läuft über GitHub Pages, Daten in einer Firebase Realtime Database (Pfad `sanlager`).
+- Läuft über GitHub Pages, Daten bei Supabase (Projekt „Strömungsretter Varel“, Region Frankfurt, Konto stroemungsrettervarel).
 - Buchen geht für alle ohne Anmeldung. Die Verwaltung (Artikel, Bestückung, Etiketten) kann mit einer PIN gesperrt werden.
 - Beim ersten Start wird die Materialliste automatisch angelegt. Alle Bestände stehen auf 0, deshalb einmal Inventur im Lager und in jedem Rucksack machen.
 
-## Firebase einrichten
+## Datenbank
 
-1. https://console.firebase.google.com → Projekt anlegen (Google Analytics nicht nötig).
-2. Build → Realtime Database → Datenbank erstellen → Standort Belgien (europe-west1) → im gesperrten Modus starten.
-3. Reiter „Regeln“, ersetzen durch:
-
-```json
-{
-  "rules": {
-    "sanlager": { ".read": true, ".write": true }
-  }
-}
-```
-
-4. Die Datenbank-Adresse (z. B. `https://projektname-default-rtdb.europe-west1.firebasedatabase.app`) in `index.html` bei `DB_URL` eintragen.
+Die Apps sprechen weiter die alten Firebase-Adressen an; `fbshim.js` leitet diese Aufrufe auf Supabase um
+(Tabellen `fb_nodes`/`fb_events`, Funktionen `fb_get`/`fb_put`/`fb_patch`/`fb_post`). Dieselbe Datei liegt auch
+bei lst-sim.github.io (Leitstellen-Simulator, ORGL-Karte). Das Einrichtungs-Skript steht in `tools/supabase-setup.sql`.
+Simulator-Sitzungen, die 30 Tage nicht benutzt wurden, werden automatisch gelöscht (nie die Einstellungen `LST-SIM-STANDARD`).
+Kostenlose Supabase-Projekte pausieren nach 7 Tagen ohne Zugriff; die stündliche Mail-Prüfung verhindert das.
 
 ## Sicherheit
 
