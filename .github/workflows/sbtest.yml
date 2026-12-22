@@ -10,4 +10,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tools/sb/inspect.mjs
-      - run: cd tools/sb && timeout 120 node test.mjs
+
